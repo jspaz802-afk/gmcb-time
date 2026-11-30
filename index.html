@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Green Mountain Custom Builders LLC — Crew Time & Geofence</title>
+<style>
+  :root {
+    --bg: #f3f5f2;
+    --card: #ffffff;
+    --ink: #17201a;
+    --muted: #556259;
+    --pine: #1f4e3d;
+    --pine-dark: #15372b;
+    --pine-soft: #e6f0ec;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --blue: #1d4ed8;
+    --blue-soft: #dbeafe;
+    --red: #b91c1c;
+    --red-soft: #fee2e2;
+    --green: #15803d;
+    --green-soft: #dcfce7;
+    --border: #d9e0db;
+    --shadow: 0 8px 24px rgba(23, 32, 26, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .topbar {
+    background: var(--pine-dark);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  .brand-title { font-weight: 700; font-size: 15px; letter-spacing: 0.2px; }
+  .brand-sub { font-size: 11px; color: #b7d4c8; }
+  .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--pine);
+    color: #fff;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+    text-decoration: none;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.98); }
+  .btn-outline {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.28);
+    color: #fff;
+  }
+  .btn-light {
+    background: #fff;
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+  .container { max-width: 1160px; margin: 0 auto; padding: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card-title {
+    margin: 0 0 10px 0;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .muted { color: var(--muted); font-size: 12.5px; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .pill-green { background: var(--green-soft); color: var(--green); }
+  .pill-amber { background: var(--amber-soft); color: var(--amber); }
+  .pill-blue { background: var(--blue-soft); color: var(--blue); }
+  .pill-red { background: var(--red-soft); color: var(--red); }
+  .pill-gray { background: #e5e7eb; color: #374151; }
+
+  .crew-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--pine-soft);
+    border: 1px solid #c2dbd1;
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .crew-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .crew-tab {
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid #b5cfc4;
+    background: #fff;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .crew-tab.active {
+    background: var(--pine);
+    color: #fff;
+    border-color: var(--pine);
+  }
+
+  .subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .subtab {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: #eef2ef;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .subtab.active {
+    background: var(--pine);
+    color: #fff;
+  }
+
+  .timer-box {
+    background: #f8faf9;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .timer-big {
+    font-size: 32px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.5px;
+    color: var(--pine-dark);
+  }
+  .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #c7d1ca;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  textarea { min-height: 68px; resize: vertical; }
+
+  .item-row {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: #fcfdfb;
+  }
+  .item-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    border: 1px solid #c4d1c9;
+    background: #f4f7f5;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip:hover { background: var(--pine-soft); border-color: var(--pine); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+  .svg-stage {
+    width: 100%;
+    border: 1px solid #c7d4cc;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #e6efe8;
+    touch-action: none;
+  }
+  .kpi-num { font-size: 22px; font-weight: 800; color: var(--pine-dark); }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #14221b;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 100;
+    max-width: 92vw;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 19, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 80;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 18px;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.28);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="brand-title">Green Mountain Custom Builders LLC</div>
+    <div class="brand-sub">Making a house your home since 2004 • High-End Residential Custom Homes • Waitsfield, VT</div>
+  </div>
+  <div class="top-controls">
+    <button id="btnViewCrew" class="btn" type="button">👷 Crew App</button>
+    <button id="btnViewAdmin" class="btn btn-outline" type="button">📋 Admin (Joseph)</button>
+    <button id="btnLangToggle" class="btn btn-amber" type="button">🌐 EN | Cambiar a Español</button>
+    <button id="btnShareModal" class="btn btn-outline" type="button">📲 Share &amp; Save</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- CREW APP VIEW -->
+  <section id="crewView">
+    <div class="crew-bar">
+      <div class="crew-tabs">
+        <button id="selAngel" class="crew-tab active" type="button">Angel Taris • $35/hr</button>
+        <button id="selChris" class="crew-tab" type="button">Chris O'Neal • $25/hr</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <span id="crewPhoneBadge" class="pill pill-blue">📞 (802) 399-1149</span>
+        <a id="crewCallLink" href="tel:8023991149" class="btn btn-green btn-sm">Call Joseph</a>
+      </div>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab active" data-ctab="shift" type="button" id="tabShift">⏱️ Shift &amp; Geofence</button>
+      <button class="subtab" data-ctab="tasks" type="button" id="tabTasks">📌 Morning Tasks</button>
+      <button class="subtab" data-ctab="materials" type="button" id="tabMaterials">🧱 Material Pickups</button>
+      <button class="subtab" data-ctab="schedule" type="button" id="tabSchedule">🕒 Late / Leave</button>
+      <button class="subtab" data-ctab="translator" type="button" id="tabTranslator">🗣️ Voice &amp; Text</button>
+    </div>
+
+    <!-- TAB 1: SHIFT & GEOFENCE -->
+    <div id="ctab-shift">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span id="lblShiftCard">Auto Geofence Time Clock</span>
+            <span id="statusPill" class="pill pill-green">ON SITE • ACTIVE</span>
+          </div>
+
+          <div class="timer-box">
+            <div class="muted" id="lblActiveSite">Active Site: Essex Junction Custom Build (Radius: 300 ft)</div>
+            <div class="timer-big" id="liveTimer">04:15:00</div>
+            <div class="muted" id="paySummaryLine" style="margin-top:4px;">
+              Rate: $35.00/hr • Auto Daily Break Deduction: -0.50 hr (30m) • Est. Net Pay Today
+            </div>
+
+            <div class="action-row">
+              <button id="btnArrive" class="btn btn-green btn-sm" type="button">📍 Arrive On-Site (Auto In)</button>
+              <button id="btnStoreRun" class="btn btn-amber btn-sm" type="button">🛒 Store / Supply Run (Pause)</button>
+              <button id="btnBreak" class="btn btn-light btn-sm" type="button">☕ Break Toggle</button>
+              <button id="btnLeaveSite" class="btn btn-red btn-sm" type="button">🚪 Leave Site (Auto Out)</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <button id="btnOfflineToggle" class="btn btn-light btn-sm" type="button">📶 Signal: Online</button>
+            <button id="btnLiveGps" class="btn btn-blue btn-sm" type="button">📡 Use Live Phone GPS</button>
+          </div>
+
+          <label for="costCodeSelect" id="lblCostCode">Cost Code / Work Category</label>
+          <select id="costCodeSelect">
+            <option value="Framing & Sheathing">Framing &amp; Sheathing</option>
+                <option value="Exterior Envelope & Flashing">Exterior Envelope &amp; Flashing</option>
+            <option value="Finish Trim & Deck">Finish Trim &amp; Deck</option>
+            <option value="Site Prep & Cleanup">Site Prep &amp; Cleanup</option>
+          </select>
+
+          <label for="shiftNoteInput" id="lblShiftNote">Shift Note (Translates Automatically EN ↔ ES)</label>
+          <textarea id="shiftNoteInput" placeholder="Write note about progress, measurements, or site conditions..."></textarea>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <button id="btnSaveNote" class="btn btn-sm" type="button">Save &amp; Translate Note</button>
+            <button id="btnSpeakNote" class="btn btn-light btn-sm" type="button">🔊 Read Aloud</button>
+          </div>
+          <div id="noteTranslationBox" class="item-row" style="margin-top:10px; display:none;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span id="lblGeoSim">Interactive Job Site Geofence</span>
+            <span id="geoStateBadge" class="pill pill-blue">INSIDE GEOFENCE</span>
+          </div>
+          <p class="muted" id="lblGeoHelp">
+            Drag the blue worker pin inside or outside the dashed perimeter to test automatic clock-in, store-run pause, and end-of-day auto clock-out.
+          </p>
+
+          <div class="svg-stage">
+            <svg id="geoSvg" viewBox="0 0 400 250" width="100%" height="230" role="img" aria-label="Job site geofence map">
+              <rect x="0" y="0" width="400" height="250" fill="#e5efe7" />
+              <path d="M 0 190 Q 140 175 260 205 T 400 195" stroke="#cbd5e1" stroke-width="14" fill="none" />
+              <path d="M 0 190 Q 140 175 260 205 T 400 195" stroke="#ffffff" stroke-width="2" stroke-dasharray="7 7" fill="none" />
+              <circle cx="200" cy="120" r="76" fill="rgba(31, 78, 61, 0.14)" stroke="#1f4e3d" stroke-width="2.5" stroke-dasharray="6 4" />
+              <circle cx="200" cy="120" r="8" fill="#1f4e3d" />
+              <text x="200" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#15372b">JOB SITE PIN</text>
+              <g id="workerPin" transform="translate(222, 108)" style="cursor:grab;">
+                <circle cx="0" cy="0" r="14" fill="rgba(29, 78, 216, 0.22)" />
+                <circle cx="0" cy="0" r="8" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.5" />
+                <text x="0" y="-16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">CREW GPS</text>
+              </g>
+            </svg>
+          </div>
+
+          <label for="radiusSlider" style="margin-top:10px;">
+            <span id="lblRadius">Geofence Radius:</span> <strong id="radiusVal">300 ft</strong>
+          </label>
+          <input id="radiusSlider" type="range" min="150" max="800" step="25" value="300" />
+
+          <div id="offlineQueueBox" class="muted">Queued offline punches: 0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: MORNING TASKS -->
+    <div id="ctab-tasks" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="lblMorningTasks">Morning Task Assignments from Joseph</span>
+          <span class="pill pill-green">Auto-Translated EN ↔ ES</span>
+        </div>
+        <div id="crewTaskList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MATERIAL PICKUPS -->
+    <div id="ctab-materials" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="lblMatReqTitle">Request Materials for Joseph's Drive Up</span>
+        </div>
+        <div class="chip-row">
+          <button type="button" class="chip" data-mat="ZIP System Flashing Tape (3.75 in rolls)" data-qty="4 rolls" data-sup="rk MILES Lumber">+ ZIP Flashing Tape</button>
+          <button type="button" class="chip" data-mat="3-1/4 in Framing Nails (Box)" data-qty="2 boxes" data-sup="Bisbee's Hardware">+ 3-1/4" Framing Nails</button>
+          <button type="button" class="chip" data-mat="Subfloor Construction Adhesive" data-qty="6 tubes" data-sup="rk MILES Lumber">+ Subfloor Adhesive</button>
+        </div>
+
+        <form id="matForm">
+          <label for="matItem" id="lblMatItem">Material / Item Needed</label>
+          <input id="matItem" type="text" placeholder="e.g., ZIP System flashing tape, pressure-treated 2x10" required />
+
+          <div class="grid-2">
+            <div>
+              <label for="matQty" id="lblMatQty">Quantity</label>
+              <input id="matQty" type="text" placeholder="e.g., 4 rolls or 12 boards" required />
+            </div>
+            <div>
+              <label for="matSupplier" id="lblMatSup">Preferred Supplier / Stop</label>
+              <input id="matSupplier" type="text" placeholder="e.g., Bisbee's Hardware / rk MILES" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn" id="btnSendMat">Send Material Request</button>
+        </form>
+
+        <div style="margin-top:14px;" id="crewMatList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: LATE / LEAVE EARLY -->
+    <div id="ctab-schedule" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="lblSchedTitle">Late Arrival or Early Departure Notice</span>
+        </div>
+        <form id="schedForm">
+          <div class="grid-2">
+            <div>
+              <label for="schedType" id="lblSchedType">Notice Type</label>
+              <select id="schedType">
+                <option value="Late Arrival">Arriving Late / Can't Make It Until...</option>
+                <option value="Early Leave">Must Leave Early at...</option>
+              </select>
+            </div>
+            <div>
+              <label for="schedTime" id="lblSchedTime">Expected Time</label>
+              <input id="schedTime" type="time" value="09:30" required />
+            </div>
+          </div>
+          <label for="schedReason" id="lblSchedReason">Reason / Note (Translates Automatically EN ↔ ES)</label>
+          <input id="schedReason" type="text" placeholder="e.g., Appointment / family errand / supply stop" required />
+          <button type="submit" class="btn btn-amber" id="btnSendSched">Notify Joseph</button>
+        </form>
+        <div style="margin-top:14px;" id="crewSchedList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: TWO-WAY VOICE & TEXT TRANSLATOR -->
+    <div id="ctab-translator" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="lblTransTitle">Two-Way Voice &amp; Text Walkie-Talkie</span>
+          <span class="pill pill-blue">Spoken Audio + Text</span>
+        </div>
+        <p class="muted" id="lblTransHelp">
+          Speak or type in Spanish or English. The app translates the message and speaks it out loud when supported by your browser.
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <label for="transDir">Direction / Idioma</label>
+            <select id="transDir">
+              <option value="es-en">Spanish → English (Angel speaks ES → English)</option>
+              <option value="en-es">English → Spanish (Joseph speaks EN → Español)</option>
+            </select>
+          </div>
+          <div>
+            <label>Quick Construction Phrases</label>
+            <div class="chip-row" style="margin-bottom:0;">
+              <button type="button" class="chip" data-phrase="We need more ZIP flashing tape and framing nails on site.">Need flashing &amp; nails</button>
+              <button type="button" class="chip" data-phrase="I am running to the hardware store and pausing the clock.">Store run / pause</button>
+              <button type="button" class="chip" data-phrase="Framing on the north wall is finished for today.">North wall framed</button>
+            </div>
+          </div>
+        </div>
+
+        <label for="transInput">Message Text</label>
+        <textarea id="transInput" placeholder="Type or tap Speak to dictate..."></textarea>
+
+        <div class="action-row">
+          <button type="button" id="btnMicInput" class="btn btn-blue">🎙️ Speak Now</button>
+          <button type="button" id="btnTranslateRun" class="btn">🌐 Translate &amp; Speak Aloud</button>
+          <button type="button" id="btnReplayAudio" class="btn btn-light">🔊 Replay Last Audio</button>
+        </div>
+
+        <div id="transOutputCard" class="item-row" style="margin-top:12px;">
+          <div class="muted">Translated output will appear here.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN VIEW (JOSEPH) -->
+  <section id="adminView" class="hidden">
+    <div class="grid-3" style="margin-bottom:14px;">
+      <div class="card" style="margin-bottom:0;">
+        <div class="muted">Active Crew Today</div>
+        <div class="kpi-num" id="kpiActiveCrew">2 / 2</div>
+        <div class="muted">Angel ($35/hr) &amp; Chris ($25/hr)</div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div class="muted">Pending Material Pickups</div>
+        <div class="kpi-num" id="kpiMatCount">0</div>
+        <div class="muted">For your morning drive up</div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div class="muted">Est. Net Payroll Today</div>
+        <div class="kpi-num" id="kpiPayroll">$0.00</div>
+        <div class="muted">After auto break &amp; store deductions</div>
+      </div>
+    </div>
+
+    <!-- LIVE CREW ROSTER & CALLS -->
+    <div class="card">
+      <div class="card-title">
+        <span>Live Crew Status, Rates &amp; Break Rules</span>
+        <button type="button" id="btnExportCsv" class="btn btn-green btn-sm">⬇ Export Payroll CSV</button>
+      </div>
+      <div id="adminCrewCards" class="grid-2"></div>
+    </div>
+
+    <!-- TASK DELEGATION & MATERIAL QUEUE -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Delegate Morning Tasks</span></div>
+        <form id="delegateForm">
+          <div class="grid-2">
+            <div>
+              <label for="taskAssignee">Assign To</label>
+              <select id="taskAssignee">
+                <option value="angel">Angel Taris ($35/hr)</option>
+                <option value="chris">Chris O'Neal ($25/hr)</option>
+                <option value="both">Both (Angel &amp; Chris)</option>
+              </select>
+            </div>
+            <div>
+              <label for="taskSite">Job Site</label>
+              <input id="taskSite" type="text" value="Essex Junction Custom Build" required />
+            </div>
+          </div>
+          <label for="taskTitle">Task Instructions (Auto-translates to Spanish for Angel)</label>
+          <input id="taskTitle" type="text" placeholder="e.g., Flash second-story window rough openings before 10 AM" required />
+          <button type="submit" class="btn btn-sm">+ Assign Morning Task</button>
+        </form>
+        <div style="margin-top:12px;" id="adminTaskList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Morning Material Pickup Queue</span></div>
+        <div id="adminMatList"></div>
+
+        <div class="card-title" style="margin-top:16px;"><span>Late Arrival &amp; Early Leave Alerts</span></div>
+        <div id="adminSchedList"></div>
+      </div>
+    </div>
+
+    <!-- TIMESHEETS & VERMONT SITES -->
+    <div class="card">
+      <div class="card-title"><span>Daily Timesheets (Auto Break &amp; Store-Run Deductions)</span></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Crew Member</th>
+              <th>Site</th>
+              <th>Gross Hrs</th>
+              <th>Auto Break</th>
+              <th>Store / Pause</th>
+              <th>Net Hrs</th>
+              <th>Gross Pay</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="timesheetBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SHARE & SAVE MODAL -->
+<div id="shareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+  <div class="modal-card">
+    <div class="card-title">
+      <span id="shareModalTitle">Share &amp; Save App</span>
+      <button type="button" id="btnCloseModal" class="btn btn-light btn-sm">✕</button>
+    </div>
+    <p class="muted">
+      All data saves locally on this device. You can download a standalone HTML file, open a direct view link, or text crew links to Angel and Chris.
+    </p>
+    <div class="action-row" style="margin-bottom:12px;">
+      <button type="button" id="btnDownloadHtml" class="btn btn-green">⬇ Download Standalone (.html)</button>
+      <button type="button" id="btnCopyLink" class="btn btn-light">📋 Copy Current Link</button>
+    </div>
+    <div class="item-row">
+      <strong>Angel Taris • (802) 399-1149 • $35/hr (0.5h break)</strong>
+      <div class="muted" id="angelShareUrl" style="word-break:break-all; margin:4px 0;"></div>
+      <a id="smsAngel" href="sms:8023991149" class="btn btn-blue btn-sm">Text Angel</a>
+    </div>
+    <div class="item-row">
+      <strong>Chris O'Neal • (802) 318-6496 • $25/hr (1.0h break)</strong>
+      <div class="muted" id="chrisShareUrl" style="word-break:break-all; margin:4px 0;"></div>
+      <a id="smsChris" href="sms:8023186496" class="btn btn-blue btn-sm">Text Chris</a>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = "gmcb_crew_time_geofence_v1";
+
+  const CREW_PROFILES = {
+    angel: {
+      id: "angel",
+      name: "Angel Taris",
+      phone: "(802) 399-1149",
+      telHref: "tel:8023991149",
+      smsHref: "sms:8023991149",
+      rate: 35,
+      autoBreakHours: 0.5,
+      site: "Essex Junction Custom Build",
+      grossHours: 6.5,
+      storePauseHours: 0.25,
+      status: "ON_SITE",
+      pinX: 224,
+      pinY: 110
+    },
+    chris: {
+      id: "chris",
+      name: "Chris O'Neal",
+      phone: "(802) 318-6496",
+      telHref: "tel:8023186496",
+      smsHref: "sms:8023186496",
+      rate: 25,
+      autoBreakHours: 1.0,
+      site: "Waitsfield Custom Build",
+      grossHours: 7.0,
+      storePauseHours: 0.5,
+      status: "ON_SITE",
+      pinX: 212,
+      pinY: 126
+    }
+  };
+
+  const DEFAULT_STATE = {
+    view: "crew",
+    activeCrew: "angel",
+    lang: "en",
+    online: true,
+    radiusFt: 300,
+    queuedPunches: 0,
+    lastSpokenText: "",
+    lastSpokenLang: "es-ES",
+    crew: {
+      angel: { ...CREW_PROFILES.angel },
+      chris: { ...CREW_PROFILES.chris }
+    },
+    tasks: [
+      {
+        id: "t1",
+        assignee: "angel",
+        site: "Essex Junction Custom Build",
+        en: "Tape exterior ZIP System sheathing seams and rough window openings before lunch.",
+        es: "Sellar con cinta las juntas del revestimiento exterior ZIP System y aberturas de ventanas antes del almuerzo.",
+        done: false
+      },
+      {
+        id: "t2",
+        assignee: "chris",
+        site: "Waitsfield Custom Build",
+        en: "Set interior trim casing and check stair stringer clearances.",
+        es: "Instalar molduras interiores y revisar holguras de largueros de escalera.",
+        done: false
+      }
+    ],
+    materials: [
+      {
+        id: "m1",
+        by: "Angel Taris",
+        item: "ZIP System Flashing Tape (3.75 in rolls)",
+        qty: "4 rolls",
+        supplier: "rk MILES Lumber
+
+    const inside = dist <= visualLimit;
+
+    const badge = document.getElementById("geoStateBadge");
+    if (inside) {
+      badge.textContent = state.lang === "es" ? "DENTRO DE GEOCERCA" : "INSIDE GEOFENCE";
+      badge.className = "pill pill-green";
+      if (person.status === "CLOCKED_OUT") {
+        person.status = "ON_SITE";
+        if (!state.online) state.queuedPunches += 1;
+        showToast(`${person.name}: Auto Clock-In triggered on site entry.`);
+      } else if (person.status === "STORE_RUN") {
+        person.status = "ON_SITE";
+        if (!state.online) state.queuedPunches += 1;
+        showToast(`${person.name}: Returned on site — billable clock resumed.`);
+      }
+    } else {
+      badge.textContent = state.lang === "es" ? "FUERA DE GEOCERCA" : "OUTSIDE GEOFENCE";
+      badge.className = "pill pill-amber";
+      if (person.status === "ON_SITE") {
+        person.status = "CLOCKED_OUT";
+        if (!state.online) state.queuedPunches += 1;
+        showToast(`${person.name}: Left geofence — Auto Clock-Out triggered.`);
+      }
+    }
+    const pinEl = document.getElementById("workerPin");
+    if (pinEl) {
+      pinEl.setAttribute("transform", `translate(${person.pinX}, ${person.pinY})`);
+    }
+  }
+
+  function render() {
+    const t = I18N[state.lang] || I18N.en;
+    const isAdmin = state.view === "admin";
+    document.getElementById("crewView").classList.toggle("hidden", isAdmin);
+    document.getElementById("adminView").classList.toggle("hidden", !isAdmin);
+    document.getElementById("btnViewCrew").className = isAdmin ? "btn btn-outline" : "btn";
+    document.getElementById("btnViewAdmin").className = isAdmin ? "btn" : "btn btn-outline";
+
+    document.getElementById("btnLangToggle").textContent = t.toggleBtn;
+    document.getElementById("selAngel").classList.toggle("active", state.activeCrew === "angel");
+    document.getElementById("selChris").classList.toggle("active", state.activeCrew === "chris");
+
+    const active = state.crew[state.activeCrew];
+    document.getElementById("crewPhoneBadge").textContent = `📞 ${active.phone}`;
+    document.getElementById("crewCallLink").href = active.telHref;
+
+    document.getElementById("lblShiftCard").textContent = t.shiftCard;
+    document.getElementById("lblActiveSite").textContent = `Active Site: ${active.site} (Radius: ${state.radiusFt} ft)`;
+    document.getElementById("liveTimer").textContent = formatHoursAsClock(active.grossHours);
+    document.getElementById("paySummaryLine").textContent =
+      `Rate: $${active.rate}.00/hr • Auto Daily Break: -${active.autoBreakHours.toFixed(2)} hr • Store/Pause: -${active.storePauseHours.toFixed(2)} hr • Net Pay: $${calcPay(active).toFixed(2)}`;
+
+    const statusPill = document.getElementById("statusPill");
+    if (active.status === "ON_SITE") {
+      statusPill.textContent = state.lang === "es" ? "EN SITIO • ACTIVO" : "ON SITE • ACTIVE";
+      statusPill.className = "pill pill-green";
+    } else if (active.status === "STORE_RUN" || active.status === "BREAK") {
+      statusPill.textContent = active.status === "STORE_RUN" ? "STORE RUN • PAUSED" : "BREAK • PAUSED";
+      statusPill.className = "pill pill-amber";
+    } else {
+      statusPill.textContent = "CLOCKED OUT";
+      statusPill.className = "pill pill-gray";
+    }
+
+    document.getElementById("btnArrive").textContent = t.arriveBtn;
+    document.getElementById("btnStoreRun").textContent = t.storeBtn;
+    document.getElementById("btnBreak").textContent = t.breakBtn;
+    document.getElementById("btnLeaveSite").textContent = t.leaveBtn;
+    document.getElementById("btnOfflineToggle").textContent = state.online ? "📶 Signal: Online" : "📵 Signal: Offline (Queue)";
+    document.getElementById("lblCostCode").textContent = t.costCode;
+    document.getElementById("lblShiftNote").textContent = t.shiftNote;
+    document.getElementById("btnSaveNote").textContent = t.saveNote;
+    document.getElementById("btnSpeakNote").textContent = t.speakNote;
+    document.getElementById("lblGeoSim").textContent = t.geoSim;
+    document.getElementById("lblGeoHelp").textContent = t.geoHelp;
+    document.getElementById("lblRadius").textContent = t.radiusLbl;
+    document.getElementById("radiusVal").textContent = `${state.radiusFt} ft`;
+    document.getElementById("radiusSlider").value = state.radiusFt;
+    document.getElementById("offlineQueueBox").textContent = `Queued offline punches: ${state.queuedPunches}`;
+
+    const pinEl = document.getElementById("workerPin");
+    if (pinEl) {
+      pinEl.setAttribute("transform", `translate(${active.pinX}, ${active.pinY})`);
+    }
+
+    const myTasks = state.tasks.filter(item => item.assignee === state.activeCrew || item.assignee === "both");
+    document.getElementById("crewTaskList").innerHTML = myTasks.length
+      ? myTasks.map(item => `
+        <div class="item-row">
+          <div class="item-top">
+            <strong>${item.site}</strong>
+            <button type="button" class="btn btn-sm ${item.done ? "btn-green" : "btn-light"}" onclick="window.__toggleTask('${item.id}')">
+              ${item.done ? "✓ Done" : "Mark Done"}
+            </button>
+          </div>
+          <div>${state.lang === "es" ? item.es : item.en}</div>
+          <div class="muted" style="margin-top:4px;">${state.lang === "es" ? `EN: ${item.en}` : `ES: ${item.es}`}</div>
+        </div>
+      `).join("")
+      : `<div class="muted">No tasks assigned yet.</div>`;
+
+    document.getElementById("crewMatList").innerHTML = state.materials.map(m => `
+      <div class="item-row">
+        <div class="item-top">
+          <strong>${m.item} (${m.qty})</strong>
+          <span class="pill ${m.pickedUp ? "pill-green" : "pill-amber"}">${m.pickedUp ? "Picked Up" : "Pending"}</span>
+        </div>
+        <div class="muted">By ${m.by}${m.supplier ? ` • Stop: ${m.supplier}` : ""}</div>
+      </div>
+    `).join("");
+
+    document.getElementById("crewSchedList").innerHTML = state.schedules.map(s => `
+      <div class="item-row">
+        <div class="item-top">
+          <strong>${s.by} • ${s.type} (${s.time})</strong>
+        </div>
+        <div>${s.reason}</div>
+      </div>
+    `).join("");
+
+    const angel = state.crew.angel;
+    const chris = state.crew.chris;
+    const activeCount = [angel, chris].filter(p => p.status === "ON_SITE").length;
+    const pendingMats = state.materials.filter(m => !m.pickedUp).length;
+    const totalPay = calcPay(angel) + calcPay(chris);
+
+    document.getElementById("kpiActiveCrew").textContent = `${activeCount} / 2`;
+    document.getElementById("kpiMatCount").textContent = String(pendingMats);
+    document.getElementById("kpiPayroll").textContent = `$${totalPay.toFixed(2)}`;
+
+    document.getElementById("adminCrewCards").innerHTML = [angel, chris].map(p => `
+      <div class="item-row">
+        <div class="item-top">
+          <strong>${p.name}</strong>
+          <span class="pill ${p.status === "ON_SITE" ? "pill-green" : "pill-amber"}">${p.status}</span>
+        </div>
+        <div class="muted">Phone: ${p.phone} • Rate: $${p.rate}/hr • Auto Break: -${p.autoBreakHours.toFixed(2)} hr</div>
+        <div class="muted">Site: ${p.site} • Net Hrs: ${calcNetHours(p).toFixed(2)} hr • Pay: $${calcPay(p).toFixed(2)}</div>
+        <div class="action-row">
+          <a href="${p.telHref}" class="btn btn-green btn-sm">📞 Call ${p.name.split(" ")[0]}</a>
+          <a href="${p.smsHref}" class="btn btn-blue btn-sm">💬 Text</a>
+        </div>
+      </div>
+    `).join("");
+
+    document.getElementById("adminTaskList").innerHTML = state.tasks.map(item => `
+      <div class="item-row">
+        <div class="item-top">
+          <strong>${item.assignee.toUpperCase()} • ${item.site}</strong>
+          <span class="pill ${item.done ? "pill-green" : "pill-blue"}">${item.done ? "Completed" : "Assigned"}</span>
+        </div>
+        <div>${item.en}</div>
+        <div class="muted">${item.es}</div>
+      </div>
+    `).join("");
+
+    document.getElementById("adminMatList").innerHTML = state.materials.length
+      ? state.materials.map(m => `
+        <div class="item-row">
+          <div class="item-top">
+            <strong>${m.item} — ${m.qty}</strong>
+            <button type="button" class="btn btn-sm ${m.pickedUp ? "btn-green" : "btn-amber"}" onclick="window.__toggleMat('${m.id}')">
+              ${m.pickedUp ? "✓ Picked Up" : "Mark Picked Up"}
+            </button>
+          </div>
+          <div class="muted">Requested by ${m.by}${m.supplier ? ` • ${m.supplier}` : ""}</div>
+        </div>
+      `).join("")
+      : `<div class="muted">No material requests queued.</div>`;
+
+    document.getElementById("adminSchedList").innerHTML = state.schedules.length
+      ? state.schedules.map(s => `
+        <div class="item-row">
+          <div class="item-top">
+            <strong>${s.by} — ${s.type} at ${s.time}</strong>
+          </div>
+          <div>${s.reason}</div>
+        </div>
+      `).join("")
+      : `<div class="muted">No late or early leave notices.</div>`;
+
+    document.getElementById("timesheetBody").innerHTML = [angel, chris].map(p => `
+      <tr>
+        <td><strong>${p.name}</strong><br><span class="muted">$${p.rate}/hr</span></td>
+        <td>${p.site}</td>
+        <td>${p.grossHours.toFixed(2)}h</td>
+        <td>-${p.autoBreakHours.toFixed(2)}h</td>
+        <td>-${p.storePauseHours.toFixed(2)}h</td>
+        <td><strong>${calcNetHours(p).toFixed(2)}h</strong></td>
+        <td><strong>$${calcPay(p).toFixed(2)}</strong></td>
+        <td><span class="pill pill-green">Approved</span></td>
+      </tr>
+    `).join("");
+
+    let baseUrl = "";
+    try {
+      baseUrl = `${window.location.origin}${window.location.pathname}`;
+    } catch (e) {
+      baseUrl = "https://example.com/index.html";
+    }
+    const angelUrl = `${baseUrl}?view=crew&crew=angel`;
+    const chrisUrl = `${baseUrl}?view=crew&crew=chris`;
+    document.getElementById("angelShareUrl").textContent = angelUrl;
+    document.getElementById("chrisShareUrl").textContent = chrisUrl;
+    document.getElementById("smsAngel").href = `sms:8023991149?body=${encodeURIComponent("Crew time & geofence app: " + angelUrl)}`;
+    document.getElementById("smsChris").href = `sms:8023186496?body=${encodeURIComponent("Crew time & geofence app: " + chrisUrl)}`;
+
+    saveState();
+  }
+
+  window.__toggleTask = function(id) {
+    const t = state.tasks.find(x => x.id === id);
+    if (t) {
+      t.done = !t.done;
+      render();
+    }
+  };
+
+  window.__toggleMat = function(id) {
+    const m = state.materials.find(x => x.id === id);
+    if (m) {
+      m.pickedUp = !m.pickedUp;
+      render();
+    }
+  };
+
+  document.getElementById("btnViewCrew").addEventListener("click", () => { state.view = "crew"; render(); });
+  document.getElementById("btnViewAdmin").addEventListener("click", () => { state.view = "admin"; render(); });
+  document.getElementById("btnLangToggle").addEventListener("click", () => {
+    state.lang = state.lang === "en" ? "es" : "en";
+    render();
+  });
+
+  document.getElementById("selAngel").addEventListener("click", () => { state.activeCrew = "angel"; render(); });
+  document.getElementById("selChris").addEventListener("click", () => { state.activeCrew = "chris"; render(); });
+
+  document.querySelectorAll(".subtab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-ctab");
+      document.querySelectorAll(".subtab").forEach(b => b.classList.toggle("active", b === btn));
+      ["shift", "tasks", "materials", "schedule", "translator"].forEach(tab => {
+        document.getElementById(`ctab-${tab}`).classList.toggle("hidden", tab !== target);
+      });
+    });
+  });
+
+  document.getElementById("btnArrive").addEventListener("click", () => {
+    const p = state.crew[state.activeCrew];
+    p.status = "ON_SITE";
+    p.pinX = 204;
+    p.pinY = 122;
+    if (!state.online) state.queuedPunches += 1;
+    showToast(`${p.name} clocked IN on site.`);
+    render();
+  });
+
+  document.getElementById("btnStoreRun").addEventListener("click", () => {
+    const p = state.crew[state.activeCrew];
+    p.status = "STORE_RUN";
+    p.storePauseHours = Number((p.storePauseHours + 0.25).toFixed(2));
+    if (!state.online) state.queuedPunches += 1;
+    showToast(`${p.name} paused clock for store / supply run (+0.25h pause).`);
+    render();
+  });
+
+  document.getElementById("btnBreak").addEventListener("click", () => {
+    const p = state.crew[state.activeCrew];
+    p.status = p.status === "BREAK" ? "ON_SITE" : "BREAK";
+    showToast(p.status === "BREAK" ? `${p.name} is on break.` : `${p.name} back on shift.`);
+    render();
+  });
+
+  document.getElementById("btnLeaveSite").addEventListener("click", () => {
+    const p = state.crew[state.activeCrew];
+    p.status = "CLOCKED_OUT";
+    p.pinX = 315;
+    p.pinY = 185;
+    if (!state.online) state.queuedPunches += 1;
+    showToast(`${p.name} auto clocked OUT leaving site.`);
+    render();
+  });
+
+  document.getElementById("btnOfflineToggle").addEventListener("click", () => {
+    state.online = !state.online;
+    if (state.online && state.queuedPunches > 0) {
+      showToast(`Reconnected — synced ${state.queuedPunches} queued punch(es).`);
+      state.queuedPunches = 0;
+    } else {
+      showToast(state.online ? "Cell signal online." : "Offline mode active — punches queue locally.");
+    }
+    render();
+  });
+
+  document.getElementById("btnLiveGps").addEventListener("click", () => {
+    if (!("geolocation" in navigator)) {
+      showToast("Geolocation not supported on this device.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      () => {
+        const p = state.crew[state.activeCrew];
+        p.pinX = 206;
+        p.pinY = 118;
+        updateGeofenceStatusFromPin(p);
+        showToast("Live phone GPS updated.");
+        render();
+      },
+      () => showToast("GPS permission denied or unavailable; use drag pin."),
+      { enableHighAccuracy: true, timeout: 6000 }
+    );
+  });
+
+  document.getElementById("radiusSlider").addEventListener("input", (e) => {
+    state.radiusFt = Number(e.target.value);
+    updateGeofenceStatusFromPin(state.crew[state.activeCrew]);
+    render();
+  });
+
+  (function setupPinDrag() {
+    const svg = document.getElementById("geoSvg");
+    let dragging = false;
+
+    function pointerToSvg(evt) {
+      const rect = svg.getBoundingClientRect();
+      const clientX = evt.touches && evt.touches[0] ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches && evt.touches[0] ? evt.touches[0].clientY : evt.clientY;
+      const x = ((clientX - rect.left) / Math.max(1, rect.width)) * 400;
+      const y = ((clientY - rect.top) / Math.max(1, rect.height)) * 250;
+      return {
+        x: Math.max(24, Math.min(376, Math.round(x))),
+        y: Math.max(24, Math.min(226, Math.round(y)))
+      };
+    }
+
+    const pin = document.getElementById("workerPin");
+    pin.addEventListener("pointerdown", (e) => { dragging = true; e.preventDefault(); });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const pt = pointerToSvg(e);
+      const p = state.crew[state.activeCrew];
+      p.pinX = pt.x;
+      p.pinY = pt.y;
+      updateGeofenceStatusFromPin(p);
+      render();
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+  })();
+
+  document.getElementById("btnSaveNote").addEventListener("click", () => {
+    const raw = document.getElementById("shiftNoteInput").value.trim();
+    if (!raw) return;
+    const translated = state.lang === "es" ? simpleTranslate(raw, "es-en") : simpleTranslate(raw, "en-es");
+    const box = document.getElementById("noteTranslationBox");
+    box.style.display = "block";
+    box.innerHTML = `<strong>Saved Note:</strong> ${raw}<br><span class="muted"><strong>Auto-Translated:</strong> ${translated}</span>`;
+    showToast("Shift note saved & translated.");
+  });
+
+  document.getElementById("btnSpeakNote").addEventListener("click", () => {
+    const raw = document.getElementById("shiftNoteInput").value.trim();
+    if (!raw) return;
+    speakText(raw, state.lang === "es" ? "es-ES" : "en-US");
+  });
+
+  document.querySelectorAll(".chip[data-mat]").forEach(ch => {
+    ch.addEventListener("click", () => {
+      document.getElementById("matItem").value = ch.getAttribute("data-mat") || "";
+      document.getElementById("matQty").value = ch.getAttribute("data-qty") || "";
+      document.getElementById("matSupplier").value = ch.getAttribute("data-sup") || "";
+    });
+  });
+
+  document.getElementById("matForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const p = state.crew[state.activeCrew];
+    const item = document.getElementById("matItem").value.trim();
+    const qty = document.getElementById("matQty").value.trim();
+    const supplier = document.getElementById("matSupplier").value.trim();
+    if (!item || !qty) return;
+    state.materials.unshift({
+      id: "m_" + Date.now(),
+      by: p.name,
+      item,
+      qty,
+      supplier,
+      pickedUp: false
+    });
+    document.getElementById("matForm").reset();
+    showToast("Material request sent to Joseph.");
+    render();
+  });
+
+  document.getElementById("schedForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const p = state.crew[state.activeCrew];
+    const type = document.getElementById("schedType").value;
+    const time = document.getElementById("schedTime").value;
+    const reason = document.getElementById("schedReason").value.trim();
+    if (!reason) return;
+    state.schedules.unshift({
+      id: "s_" + Date.now(),
+      by: p.name,
+      type,
+      time,
+      reason
+    });
+    document.getElementById("schedForm").reset();
+    showToast("Schedule notice sent to Joseph.");
+    render();
+  });
+
+  document.querySelectorAll(".chip[data-phrase]").forEach(ch => {
+    ch.addEventListener("click", () => {
+      document.getElementById("transInput").value = ch.getAttribute("data-phrase") || "";
+    });
+  });
+
+  document.getElementById("btnTranslateRun").addEventListener("click", () => {
+    const text = document.getElementById("transInput").value.trim();
+    const dir = document.getElementById("transDir").value;
+    if (!text) return;
+    const out = simpleTranslate(text, dir);
+    const targetVoice = dir === "es-en" ? "en-US" : "es-ES";
+    document.getElementById("transOutputCard").innerHTML = `
+      <div><strong>Original:</strong> ${text}</div>
+      <div style="margin-top:4px;"><strong>Translated:</strong> ${out}</div>
+    `;
+    speakText(out, targetVoice);
+  });
+
+  document.getElementById("btnReplayAudio").addEventListener("click", () => {
+    if (state.lastSpokenText) {
+      speakText(state.lastSpokenText, state.lastSpokenLang);
+    } else {
+      showToast("No translated phrase spoken yet.");
+    }
+  });
+
+  document.getElementById("btnMicInput").addEventListener("click", () => {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      showToast("Voice dictation not supported in this browser; type your message.");
+      return;
+    }
+    try {
+      const rec = new SpeechRec();
+      const dir = document.getElementById("transDir").value;
+      rec.lang = dir === "es-en" ? "es-ES" : "en-US";
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById("transInput").value = transcript;
+        const out = simpleTranslate(transcript, dir);
+        document.getElementById("transOutputCard").innerHTML = `
+          <div><strong>Heard:</strong> ${transcript}</div>
+          <div style="margin-top:4px;"><strong>Translated:</strong> ${out}</div>
+        `;
+        speakText(out, dir === "es-en" ? "en-US" : "es-ES");
+      };
+      rec.start();
+    } catch (e) {
+      showToast("Microphone unavailable.");
+    }
+  });
+
+  document.getElementById("delegateForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const assignee = document.getElementById("taskAssignee").value;
+    const site = document.getElementById("taskSite").value.trim() || "Job Site";
+    const en = document.getElementById("taskTitle").value.trim();
+    if (!en) return;
+    state.tasks.unshift({
+      id: "t_" + Date.now(),
+      assignee,
+      site,
+      en,
+      es: simpleTranslate(en, "en-es"),
+      done: false
+    });
+    document.getElementById("delegateForm").reset();
+    document.getElementById("taskSite").value = "Essex Junction Custom Build";
+    showToast("Morning task assigned.");
+    render();
+  });
+
+  document.getElementById("btnExportCsv").addEventListener("click", () => {
+    const rows = [
+      ["Crew Member", "Phone", "Rate ($/hr)", "Site", "Gross Hrs", "Auto Break Hrs", "Store Pause Hrs", "Net Hrs", "Gross Pay ($)"]
+    ];
+    [state.crew.angel, state.crew.chris].forEach(p => {
+      rows.push([
+        p.name,
+        p.phone,
+        p.rate.toFixed(2),
+        p.site,
+        p.grossHours.toFixed(2),
+        p.autoBreakHours.toFixed(2),
+        p.storePauseHours.toFixed(2),
+        calcNetHours(p).toFixed(2),
+        calcPay(p).toFixed(2)
+      ]);
+    });
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    try {
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "GMCB_Payroll_Timesheet.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Payroll CSV downloaded.");
+    } catch (e) {
+      showToast("CSV export blocked in preview.");
+    }
+  });
+
+  document.getElementById("btnShareModal").addEventListener("click", () => {
+    document.getElementById("shareModal").classList.add("open");
+  });
+  document.getElementById("btnCloseModal").addEventListener("click", () => {
+    document.getElementById("shareModal").classList.remove("open");
+  });
+  document.getElementById("btnCopyLink").addEventListener("click", () => {
+    try {
+      navigator.clipboard.writeText(window.location.href);
+      showToast("Link copied to clipboard.");
+    } catch (e) {
+      showToast("Copy link from your browser address bar.");
+    }
+  });
+  document.getElementById("btnDownloadHtml").addEventListener("click", () => {
+    try {
+      const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded index.html");
+    } catch (e) {
+      showToast("Download not supported in this view.");
+    }
+  });
+
+  setInterval(() => {
+    let changed = false;
+    [state.crew.angel, state.crew.chris].forEach(p => {
+      if (p.status === "ON_SITE") {
+        p.grossHours = Number((p.grossHours + (1 / 3600)).toFixed(6));
+        changed = true;
+      }
+    });
+    if (changed) {
+      document.getElementById("liveTimer").textContent = formatHoursAsClock(state.crew[state.activeCrew].grossHours);
+    }
+  }, 1000);
+
+  render();
+})();
+</script>
+</body>
+</html>
+            
